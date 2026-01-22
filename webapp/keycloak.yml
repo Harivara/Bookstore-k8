@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: keycloak
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: keycloak
+  template:
+    metadata:
+      labels:
+        app: keycloak
+    spec:
+      containers:
+        - name: keycloak
+          image: quay.io/keycloak/keycloak:26.3.0
+          args:
+            - start-dev
+            - --import-realm
+            - --http-port=9191
+          ports:
+            - containerPort: 9191
+          env:
+            - name: KEYCLOAK_ADMIN
+              value: admin
+            - name: KEYCLOAK_ADMIN_PASSWORD
+              value: admin1234
+          volumeMounts:
+            - name: realm-config
+              mountPath: /opt/keycloak/data/import
+          resources:
+            limits:
+              memory: "1Gi"
+      volumes:
+        - name: realm-config
+          configMap:
+            name: keycloak-realm 
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak
+  namespace: bookstore
+spec:
+  selector:
+    app: keycloak
+  ports:
+    - port: 9191
+      targetPort: 9191
+  type: ClusterIP
+

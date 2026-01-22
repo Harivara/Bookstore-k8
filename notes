@@ -1,0 +1,2 @@
+kubectl port-forward service/<service-name> 8080:80 -n <namespace>
+kubectl port-forward service/catalog-service 8082:8082 -n bookstore --address=0.0.0.0

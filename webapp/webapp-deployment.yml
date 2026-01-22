@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookstore-webapp
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bookstore-webapp
+  template:
+    metadata:
+      labels:
+        app: bookstore-webapp
+    spec:
+      containers:
+        - name: bookstore-webapp
+          image: harivara/bookstore-bookstore-webapp
+          ports:
+            - containerPort: 8085
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: docker
+            - name: BOOKSTORE_API_GATEWAY_URL
+              value: http://api-gateway:8989
+            - name: OAUTH2_SERVER_URL
+              value: http://keycloak:9191
+          resources:
+            limits:
+              memory: "700Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookstore-webapp
+  namespace: bookstore
+spec:
+  selector:
+    app: bookstore-webapp
+  ports:
+    - port: 8085
+      targetPort: 8085
+  type: ClusterIP
+

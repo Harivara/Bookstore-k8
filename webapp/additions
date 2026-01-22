@@ -1,0 +1,5 @@
+http://localhost:8989/webjars/swagger-ui/oauth2-redirect.html
+
+
+add web origins 
+http://localhost:8989

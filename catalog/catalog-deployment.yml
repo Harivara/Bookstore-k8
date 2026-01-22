@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: bookstore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalog-service
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+        logging: "promtail"
+    spec:
+      containers:
+        - name: catalog-service
+          image: harivara/bookstore-catalog-service
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "docker"
+
+            - name: DB_URL
+              value: "jdbc:postgresql://catalog-db:5432/postgres"
+
+            - name: DB_USERNAME
+              value: "postgres"
+
+            - name: DB_PASSWORD
+              value: "postgres"
+
+          resources:
+            limits:
+              memory: 700Mi
+
